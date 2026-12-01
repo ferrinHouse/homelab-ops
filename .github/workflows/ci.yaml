@@ -129,6 +129,11 @@ jobs:
           kubectl apply -f k8s/configs/familyTravel/familyTravel.yaml
           kubectl apply -f k8s/configs/checkmk.yaml
           kubectl apply -f k8s/configs/checkmk-backup.yaml
+          kubectl create configmap homepage-html \
+            --namespace default \
+            --from-file=index.html=k8s/configs/homepage/index.html \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f k8s/configs/homepage/homepage.yaml
 
       # IT agent (docs/it-agent.md). The code ships as a ConfigMap (stdlib Python on the stock
       # python image, so there is no image build). Secret + code must exist before the pod starts.

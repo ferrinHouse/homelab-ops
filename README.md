@@ -188,6 +188,7 @@ In Kubernetes, **a `NodePort` is accessible on every node's IP address**, regard
 | **Whiskey Tracker** | `default` | `kubeprime` | `NodePort` | `80` | **`30080`** | `http://192.168.1.247:30080` |
 | **Obsidian CouchDB** | `default` | `kubeprime` | `NodePort` | `5984` | **`30584`** | `http://192.168.1.247:30584` |
 | **Family Travel** | `default` | `kubeprime` | `NodePort` | `80` | **`30090`** | `http://192.168.1.247:30090` |
+| **Homepage (links)** | `default` | any | `NodePort` | `80` | **`30096`** | `http://192.168.1.247:30096` (public: `ferrinhouse.org` via NPM; HTML in `k8s/configs/homepage/index.html`) |
 | **NPM HTTP/S/Admin** | `default` | `kube2` | `NodePort` | `80`, `443`, `81` | `30774`, `32316`, `30943` | External gateway (NodePorts per `npm-service`) |
 | **Plex Media Web** | `default` | `yoga-node` | `LoadBalancer` | `32400` | `32400` | `http://<node-ip>:32400` |
 | **Frigate NVR** | `host (Docker)` | `yoga-node` | `Host / Direct` | `8971`, `5000` | `8971`, `5000` | `http://192.168.1.249:8971` |

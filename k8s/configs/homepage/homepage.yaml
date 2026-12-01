@@ -1,0 +1,63 @@
+# Static links page for the apex domain ferrinhouse.org.
+# The HTML lives in index.html next to this file; ci.yaml builds it into the `homepage-html` ConfigMap
+# before applying this manifest. nginx reads the mounted file on each request, so a content change
+# shows up within about a minute of the ConfigMap update with no pod restart.
+#
+# Public routing is NOT in this repo: NPM needs a proxy host `ferrinhouse.org` (and `www.ferrinhouse.org`)
+# -> http://192.168.1.247:30096 with a certificate that covers the apex (the *.ferrinhouse.org wildcard
+# does not).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: homepage
+  namespace: default
+  labels:
+    app: homepage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: homepage
+  template:
+    metadata:
+      labels:
+        app: homepage
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:1.27-alpine   # multi-arch, runs on the Pis or yoga-node
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              memory: 16Mi
+              cpu: 5m
+            limits:
+              memory: 64Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 30
+          volumeMounts:
+            - name: html
+              mountPath: /usr/share/nginx/html
+              readOnly: true
+      volumes:
+        - name: html
+          configMap:
+            name: homepage-html
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: homepage
+  namespace: default
+spec:
+  type: NodePort
+  selector:
+    app: homepage
+  ports:
+    - port: 80
+      targetPort: 80
+      nodePort: 30096
