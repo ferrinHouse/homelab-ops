@@ -7,7 +7,8 @@
 #
 #   kiosk_alert_webhook_id: "<long random string>"
 #
-# Then restart Home Assistant (a new webhook-triggered template sensor needs a restart, not a reload).
+# Then restart Home Assistant the first time: this is the only YAML `template:` config, so the template
+# integration (and template.reload) does not exist until Core restarts. Later edits only need reloads.
 # The dashboard it drives is hosts/homeassistant/dashboard-homelab.json; see that file's runbook entry
 # in hosts/homeassistant/README.md.
 #

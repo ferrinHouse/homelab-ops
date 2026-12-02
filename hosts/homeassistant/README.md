@@ -37,27 +37,35 @@ number of firing alerts.
    ssh homeassistant
    cp /tmp/kiosk_flip.yaml /config/packages/
    ha core check
-   # template.reload picks up the webhook-triggered sensor; no Core restart needed
-   for d in input_boolean template automation; do
-     curl -s -X POST -H "Authorization: Bearer $SUPERVISOR_TOKEN" http://supervisor/core/api/services/$d/reload >/dev/null
-   done
+   # First install: restart Core. This package is the only YAML `template:` config, so the
+   # template integration (and its template.reload action) does not exist until a restart.
+   # Later edits to the package: `template.reload` + `automation.reload` are enough.
+   ha core restart
    cp /config/.storage/lovelace.dashboard_homelab /config/lovelace.dashboard_homelab.bak
    python3 /tmp/lovelace_save.py dashboard-homelab /tmp/dashboard-homelab.json
    ```
+
+   Then restart the kiosk browser so it loads the new page: on yoga-node,
+   `sudo systemctl start kiosk-restart.service`.
 
 3. Merge the PR so CI creates the `grafana-kiosk` Secret and the `ha-kiosk` contact point.
 
 ### Test
 
-From the add-on (`local_only` webhooks accept LAN sources, and the add-on is local):
+From the add-on, against HA's LAN address (the Supervisor proxy answers 401 to webhooks). HA
+answers 200 even for an unregistered webhook ID, so check `sensor.kiosk_firing_alerts`, not the code:
 
 ```sh
 ID=$(sed -n 's/^kiosk_alert_webhook_id: *"\(.*\)"/\1/p' /config/secrets.yaml)
-curl -s -X POST -H 'Content-Type: application/json' http://supervisor/core/api/webhook/$ID \
+curl -s -X POST -H 'Content-Type: application/json' http://192.168.1.254:8123/api/webhook/$ID \
   -d '{"groupKey":"test","status":"firing","alerts":[{"status":"firing"}]}'      # kiosk -> Grafana
-curl -s -X POST -H 'Content-Type: application/json' http://supervisor/core/api/webhook/$ID \
+curl -s -X POST -H 'Content-Type: application/json' http://192.168.1.254:8123/api/webhook/$ID \
   -d '{"groupKey":"test","status":"resolved","alerts":[{"status":"resolved"}]}'  # kiosk -> cameras
 ```
+
+Verified 2026-12-02: firing -> sensor 1, kiosk on Grafana; resolved -> sensor 0, back to cameras.
+On yoga-node the kiosk holds 5 connections to HA in camera view (WebSocket + 4 MJPEG streams), and
+the streams close while Grafana is shown. Chromium used about 1.1 GiB just after a restart.
 
 If `sensor.kiosk_firing_alerts` is ever stuck above 0 (a missed resolved notification), fire the
 event `kiosk_alerts_clear` from Developer tools > Events.
