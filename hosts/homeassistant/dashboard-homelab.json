@@ -1,0 +1,107 @@
+{
+  "views": [
+    {
+      "title": "Kiosk",
+      "type": "panel",
+      "cards": [
+        {
+          "type": "vertical-stack",
+          "cards": [
+            {
+              "type": "grid",
+              "columns": 2,
+              "square": false,
+              "visibility": [
+                { "condition": "state", "entity": "input_boolean.kiosk_show_stats", "state": "off" }
+              ],
+              "cards": [
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vivint_doorbell",
+                  "name": "Doorbell",
+                  "camera_view": "live",
+                  "aspect_ratio": "17:9",
+                  "fit_mode": "contain",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.turn_on",
+                    "target": { "entity_id": "input_boolean.kiosk_show_stats" }
+                  },
+                  "hold_action": { "action": "more-info" }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.vivint_driveway",
+                  "name": "Driveway",
+                  "camera_view": "live",
+                  "aspect_ratio": "17:9",
+                  "fit_mode": "contain",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.turn_on",
+                    "target": { "entity_id": "input_boolean.kiosk_show_stats" }
+                  },
+                  "hold_action": { "action": "more-info" }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.wyzecam1",
+                  "name": "Wyze 1",
+                  "camera_view": "live",
+                  "aspect_ratio": "17:9",
+                  "fit_mode": "contain",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.turn_on",
+                    "target": { "entity_id": "input_boolean.kiosk_show_stats" }
+                  },
+                  "hold_action": { "action": "more-info" }
+                },
+                {
+                  "type": "picture-entity",
+                  "entity": "camera.wyzecam2",
+                  "name": "Wyze 2",
+                  "camera_view": "live",
+                  "aspect_ratio": "17:9",
+                  "fit_mode": "contain",
+                  "show_state": false,
+                  "tap_action": {
+                    "action": "perform-action",
+                    "perform_action": "input_boolean.turn_on",
+                    "target": { "entity_id": "input_boolean.kiosk_show_stats" }
+                  },
+                  "hold_action": { "action": "more-info" }
+                }
+              ]
+            },
+            {
+              "type": "iframe",
+              "url": "https://grafana.ferrinhouse.org/d/k8s-pod-golden-signals-kiosk/kubernetes-pods-4-golden-signals-kiosk-display?orgId=1&from=now-30m&to=now&timezone=browser&var-datasource_prom=PBFA97CFB590B2093&var-datasource_loki=P8E80F9AEF21F6940&var-namespace=$__all&refresh=30s&kiosk",
+              "aspect_ratio": "50%",
+              "visibility": [
+                { "condition": "state", "entity": "input_boolean.kiosk_show_stats", "state": "on" }
+              ]
+            },
+            {
+              "type": "tile",
+              "entity": "sensor.kiosk_firing_alerts",
+              "name": "Firing alerts - tap for cameras",
+              "icon": "mdi:cctv",
+              "tap_action": {
+                "action": "perform-action",
+                "perform_action": "input_boolean.turn_off",
+                "target": { "entity_id": "input_boolean.kiosk_show_stats" }
+              },
+              "visibility": [
+                { "condition": "state", "entity": "input_boolean.kiosk_show_stats", "state": "on" }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

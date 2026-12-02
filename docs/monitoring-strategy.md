@@ -30,7 +30,9 @@ cleanup). Email notifications deliver (see §3a).
   and `homeassistant` (`192.168.1.254:8123`). **No Alertmanager and no Prometheus alert rules** (`{}`).
 - **Loki** receives logs from Alloy (one pod per node).
 - **Grafana**: provisioned datasources Loki + Prometheus; Grafana-managed alerting provisioned from
-  `values-grafana.yaml`; email contact point via Gmail SMTP (`grafana-smtp` secret). NodePort `30001`.
+  `values-grafana.yaml`; email contact point via Gmail SMTP (`grafana-smtp` secret), plus webhook
+  contact points for the IT agent and the `ha-kiosk` HA webhook, which flips the yoga-node kiosk from
+  cameras to Grafana while a Homelab alert fires (`hosts/homeassistant/README.md`). NodePort `30001`.
 
 ### Rules created in Checkmk during the 2026-10-14 session (all via REST API)
 | Rule (ruleset) | Effect | Reason |
