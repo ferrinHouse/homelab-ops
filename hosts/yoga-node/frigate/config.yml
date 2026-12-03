@@ -99,10 +99,13 @@ cameras:
   wyzecam2:
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/wyzecam2_sub?video=copy
+        # No ?video=copy here: the sub stream's AAC track feeds audio detection.
+        # Recording stays video-only (indoor living room, no stored audio).
+        - path: rtsp://127.0.0.1:8554/wyzecam2_sub
           input_args: preset-rtsp-restream
           roles:
             - detect
+            - audio
         - path: rtsp://127.0.0.1:8554/wyzecam2_main?video=copy
           input_args: preset-rtsp-restream
           roles:
@@ -124,6 +127,24 @@ cameras:
         days: 3
       motion:
         days: 0
+    # Sound events, deliberately without speech (a lived-in room would fire constantly).
+    audio:
+      enabled: true
+      listen:
+        - smoke_detector
+        - fire_alarm
+        - glass
+        - yell
+        - bark
+    review:
+      alerts:
+        labels:
+          - person
+          - car
+          - smoke_detector
+          - fire_alarm
+          - glass
+          - yell
 
   wyzecam3:
     ffmpeg:
