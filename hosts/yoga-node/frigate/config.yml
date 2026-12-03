@@ -99,10 +99,13 @@ cameras:
   wyzecam2:
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/wyzecam2_sub?video=copy
+        # No ?video=copy here: the sub stream's AAC track feeds audio detection.
+        # Recording stays video-only (indoor living room, no stored audio).
+        - path: rtsp://127.0.0.1:8554/wyzecam2_sub
           input_args: preset-rtsp-restream
           roles:
             - detect
+            - audio
         - path: rtsp://127.0.0.1:8554/wyzecam2_main?video=copy
           input_args: preset-rtsp-restream
           roles:
@@ -124,6 +127,24 @@ cameras:
         days: 3
       motion:
         days: 0
+    # Sound events, deliberately without speech (a lived-in room would fire constantly).
+    audio:
+      enabled: true
+      listen:
+        - smoke_detector
+        - fire_alarm
+        - glass
+        - yell
+        - bark
+    review:
+      alerts:
+        labels:
+          - person
+          - car
+          - smoke_detector
+          - fire_alarm
+          - glass
+          - yell
 
   wyzecam3:
     ffmpeg:
@@ -157,12 +178,14 @@ cameras:
   vivint_doorbell:
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/vivint_doorbell_sub?video=copy
+        # Sub stream's Opus track feeds audio detection; recording stays video-only.
+        - path: rtsp://127.0.0.1:8554/vivint_doorbell_sub
           input_args: -avoid_negative_ts make_zero -fflags 
             +genpts+discardcorrupt -use_wallclock_as_timestamps 1 
             -rtsp_transport tcp -timeout 10000000
           roles:
             - detect
+            - audio
         - path: rtsp://127.0.0.1:8554/vivint_doorbell_main?video=copy
           input_args: preset-rtsp-restream
           roles:
@@ -184,6 +207,23 @@ cameras:
         days: 3
       motion:
         days: 0
+    # Outdoor sound events; no speech (passers-by and visitors would fire constantly).
+    audio:
+      enabled: true
+      listen:
+        - glass
+        - yell
+        - car_alarm
+        - siren
+        - bark
+    review:
+      alerts:
+        labels:
+          - person
+          - car
+          - glass
+          - yell
+          - car_alarm
 
     objects:
       track:
@@ -191,12 +231,13 @@ cameras:
   vivint_driveway:
     ffmpeg:
       inputs:
-        - path: rtsp://127.0.0.1:8554/vivint_driveway_sub?video=copy
+        - path: rtsp://127.0.0.1:8554/vivint_driveway_sub
           input_args: -avoid_negative_ts make_zero -fflags 
             +genpts+discardcorrupt -use_wallclock_as_timestamps 1 
             -rtsp_transport tcp -timeout 10000000
           roles:
             - detect
+            - audio
         - path: rtsp://127.0.0.1:8554/vivint_driveway_main?video=copy
           input_args: preset-rtsp-restream
           roles:
@@ -218,6 +259,22 @@ cameras:
         days: 3
       motion:
         days: 0
+    audio:
+      enabled: true
+      listen:
+        - glass
+        - yell
+        - car_alarm
+        - siren
+        - bark
+    review:
+      alerts:
+        labels:
+          - person
+          - car
+          - glass
+          - yell
+          - car_alarm
 
     objects:
       mask:
