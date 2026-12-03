@@ -1,0 +1,113 @@
+# Home Assistant package: flips the yoga-node touchscreen kiosk between the camera grid and the
+# Grafana stats panel. NOT deployed by CI: copy it to /config/packages/kiosk_flip.yaml on Home
+# Assistant (192.168.1.254); configuration.yaml already loads /config/packages (see it_agent.yaml).
+#
+# /config/secrets.yaml needs (the same value as the KIOSK_ALERT_WEBHOOK_ID GitHub secret, which
+# Grafana's ha-kiosk contact point posts to):
+#
+#   kiosk_alert_webhook_id: "<long random string>"
+#
+# Then restart Home Assistant the first time: this is the only YAML `template:` config, so the template
+# integration (and template.reload) does not exist until Core restarts. Later edits only need reloads.
+# The dashboard it drives is hosts/homeassistant/dashboard-homelab.json; see that file's runbook entry
+# in hosts/homeassistant/README.md.
+#
+# How it works:
+#   - Grafana sends every Homelab alert notification (firing and resolved) to the webhook below.
+#   - sensor.kiosk_firing_alerts keeps a map of Grafana alert group -> number of firing alerts in it,
+#     so a resolved notification for one group does not clear another group that is still firing.
+#     Its state is the total. Fire the event kiosk_alerts_clear to reset it if it ever gets stuck.
+#   - input_boolean.kiosk_show_stats picks the view: off = cameras (default), on = Grafana.
+#   - A new or growing alert turns it on; all alerts resolving turns it off. Tapping a camera shows
+#     the stats; tapping the bar under Grafana goes back. A manual flip with nothing firing returns
+#     to the cameras after 10 minutes.
+#   - Test: Developer tools > Actions > input_boolean.toggle on input_boolean.kiosk_show_stats, or
+#     POST a Grafana-shaped body to the webhook (see hosts/homeassistant/README.md).
+
+input_boolean:
+  kiosk_show_stats:
+    name: Kiosk shows Grafana stats
+    icon: mdi:chart-line
+
+template:
+  - triggers:
+      - trigger: webhook
+        id: grafana
+        webhook_id: !secret kiosk_alert_webhook_id
+        allowed_methods: [POST]
+        local_only: true
+      - trigger: event
+        id: clear
+        event_type: kiosk_alerts_clear
+    actions:
+      - variables:
+          firing: >-
+            {% set prev = this.attributes.firing
+                 if this is defined and this.attributes is defined and this.attributes.firing is mapping
+                 else {} %}
+            {% if trigger.id == 'clear' %}
+              {{ {} }}
+            {% else %}
+              {% set body = trigger.json if trigger.json is mapping else {} %}
+              {% set key = body.groupKey | default('unknown') %}
+              {% set n = body.alerts | default([]) | selectattr('status', 'eq', 'firing') | list | count %}
+              {% set ns = namespace(items=[]) %}
+              {% for k, v in prev.items() if k != key %}{% set ns.items = ns.items + [(k, v)] %}{% endfor %}
+              {% if n > 0 %}{% set ns.items = ns.items + [(key, n)] %}{% endif %}
+              {{ dict(ns.items) }}
+            {% endif %}
+    sensor:
+      - name: Kiosk firing alerts
+        unique_id: kiosk_firing_alerts
+        icon: mdi:alert
+        state_class: measurement
+        state: "{{ firing.values() | sum }}"
+        attributes:
+          firing: "{{ firing }}"
+
+automation:
+  - id: kiosk_show_stats_on_alert
+    alias: "Kiosk: show Grafana when an alert fires"
+    description: "A new or growing Grafana alert group switches the kiosk to the stats panel."
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.kiosk_firing_alerts
+    conditions:
+      - condition: template
+        value_template: >-
+          {{ trigger.to_state.state | int(0) > trigger.from_state.state | int(0) }}
+    actions:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.kiosk_show_stats
+
+  - id: kiosk_show_cameras_when_resolved
+    alias: "Kiosk: back to cameras when alerts resolve"
+    description: "When the last firing alert resolves, the kiosk returns to the camera grid."
+    mode: queued
+    triggers:
+      - trigger: state
+        entity_id: sensor.kiosk_firing_alerts
+        to: "0"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.kiosk_show_stats
+
+  - id: kiosk_revert_manual_flip
+    alias: "Kiosk: return to cameras after a manual flip"
+    description: "Stats shown for 10 minutes with nothing firing (a manual tap) goes back to cameras."
+    mode: restart
+    triggers:
+      - trigger: state
+        entity_id: input_boolean.kiosk_show_stats
+        to: "on"
+        for: "00:10:00"
+    conditions:
+      - condition: template
+        value_template: "{{ states('sensor.kiosk_firing_alerts') | int(0) == 0 }}"
+    actions:
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.kiosk_show_stats

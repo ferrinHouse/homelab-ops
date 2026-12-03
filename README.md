@@ -236,7 +236,7 @@ In Kubernetes, **a `NodePort` is accessible on every node's IP address**, regard
 
 ### 3. Edge Services (Host Docker on `yoga-node`)
 - **Frigate NVR & go2rtc**: Real-time NVR integrating 3 Wyze Cams (Thingino firmware) on the IoT subnet (`10.10.10.x`) with Intel OpenVINO AI detection on the UHD Graphics iGPU, VAAPI hardware decode, and local NVMe storage. Detailed in [`docs/nvr-frigate-architecture.md`](docs/nvr-frigate-architecture.md).
-- **Touchscreen kiosk**: `kiosk.service` runs `cage` + `/usr/local/bin/kiosk-session.sh`, which shows the Home Assistant homelab dashboard full-screen in Chromium on the laptop's own display. The page never reloads and its memory grows by hundreds of MiB a week, so [`hosts/yoga-node/kiosk-restart.timer`](hosts/yoga-node/kiosk-restart.timer) restarts it nightly at 03:30 (installed by hand; see the header of `kiosk-restart.service`).
+- **Touchscreen kiosk**: `kiosk.service` runs `cage` + `/usr/local/bin/kiosk-session.sh`, which shows the Home Assistant homelab dashboard full-screen in Chromium on the laptop's own display. That dashboard shows four camera feeds (Vivint doorbell and driveway, Wyze 1 and 2, via Frigate) and switches to the Grafana kiosk dashboard while a Homelab alert fires; see [`hosts/homeassistant/README.md`](hosts/homeassistant/README.md). The page never reloads and its memory grows by hundreds of MiB a week, so [`hosts/yoga-node/kiosk-restart.timer`](hosts/yoga-node/kiosk-restart.timer) restarts it nightly at 03:30 (installed by hand; see the header of `kiosk-restart.service`).
 
 ---
 

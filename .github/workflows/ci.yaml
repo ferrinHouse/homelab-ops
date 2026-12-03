@@ -68,11 +68,19 @@ jobs:
       # Must run BEFORE the Grafana upgrade: values-grafana.yaml injects CHECKMK_GRAFANA_BEARER from
       # this Secret (the pod cannot start without it) and mounts the dashboard ConfigMap.
       # Checkmk expects "Authorization: Bearer <user> <secret>", so the user is part of the value.
-      - name: Create Grafana Checkmk Secret and dashboards ConfigMap
+      - name: Create Grafana Checkmk and kiosk Secrets and dashboards ConfigMap
         run: |
           kubectl create secret generic checkmk-grafana \
             --namespace monitoring \
             --from-literal=bearer="grafana_ro ${{ secrets.CHECKMK_GRAFANA_SECRET }}" \
+            --dry-run=client -o yaml | kubectl apply -f -
+
+          # Home Assistant webhook ID for the ha-kiosk contact point (hosts/homeassistant/kiosk_flip.yaml).
+          # Fail rather than deploy a contact point that posts to /api/webhook/ with no ID.
+          test -n "${{ secrets.KIOSK_ALERT_WEBHOOK_ID }}" || { echo "KIOSK_ALERT_WEBHOOK_ID secret is not set"; exit 1; }
+          kubectl create secret generic grafana-kiosk \
+            --namespace monitoring \
+            --from-literal=webhook-id="${{ secrets.KIOSK_ALERT_WEBHOOK_ID }}" \
             --dry-run=client -o yaml | kubectl apply -f -
 
           kubectl create configmap homelab-dashboards \
