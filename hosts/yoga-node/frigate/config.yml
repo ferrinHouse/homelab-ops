@@ -70,14 +70,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # 1080p at 2 Mbps (Thingino stream0): ~22 GB/day. Full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
 
     objects:
       track:
@@ -119,14 +120,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # 1080p at 2 Mbps (Thingino stream0): ~22 GB/day. Full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
     # Sound events, deliberately without speech (a lived-in room would fire constantly).
     audio:
       enabled: true
@@ -166,14 +168,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # 1080p at 2 Mbps (Thingino stream0): ~22 GB/day. Full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
 
   vivint_doorbell:
     ffmpeg:
@@ -199,14 +202,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # Low bitrate (~5 GB/day): full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
     # Outdoor sound events; no speech (passers-by and visitors would fire constantly).
     audio:
       enabled: true
@@ -251,14 +255,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # Low bitrate (~5 GB/day): full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
     audio:
       enabled: true
       listen:
@@ -302,14 +307,15 @@ cameras:
       enabled: true
       alerts:
         retain:
-          days: 14
+          days: 30
       detections:
         retain:
           days: 14
+      # 1080p at 2 Mbps (Thingino stream0): ~22 GB/day. Full footage 2 days, then motion-only to day 4.
       continuous:
-        days: 3
+        days: 2
       motion:
-        days: 0
+        days: 4
 objects:
   track:
     - person
