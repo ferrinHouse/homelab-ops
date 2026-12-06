@@ -39,6 +39,7 @@ assuming it will (or won't) trigger CI.
 `hosts/yoga-node/90-flannel-heal`, a NetworkManager dispatcher script, `hosts/yoga-node/kiosk-restart.*`, a nightly
 restart of the HA touchscreen kiosk, `hosts/yoga-node/k3s-memory-reserve.yaml`, a k3s drop-in reserving memory for
 Frigate and the kiosk, `hosts/yoga-node/frigate/` (Frigate's compose file, config and setup script),
+`hosts/homeassistant/` (HA packages and the kiosk dashboard; see its README),
 `hosts/yoga-node/rsyslog-wyze.conf` + `logrotate-wyze`, the receiver for the Wyze cams' remote logs,
 `hosts/wyzecams/` (the Thingino cams' remote-logging setup, kernel-log forwarder and known issues; see its README),
 and `hosts/pinas/` + `hosts/kubeprime/`, the NAS

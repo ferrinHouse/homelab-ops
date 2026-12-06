@@ -48,6 +48,11 @@ envValueFrom:
     secretKeyRef:
       name: checkmk-grafana
       key: bearer
+  # Home Assistant webhook ID for the ha-kiosk contact point (grafana-kiosk Secret, from ci.yaml).
+  KIOSK_ALERT_WEBHOOK_ID:
+    secretKeyRef:
+      name: grafana-kiosk
+      key: webhook-id
 
 # The Homelab Overview dashboard is provisioned from a ConfigMap that ci.yaml builds from
 # k8s/monitoring/dashboards/homelab-overview.json. The other JSON files in that directory are NOT
@@ -152,10 +157,21 @@ alerting:
             settings:
               url: "http://it-agent.it-agent.svc.cluster.local:8080/alert"
               httpMethod: POST
+      # yoga-node touchscreen kiosk (hosts/homeassistant/kiosk_flip.yaml): a Home Assistant webhook
+      # that switches the kiosk from the camera grid to the Grafana stats panel while an alert fires.
+      # The webhook ID acts as its password (the repo is public), so it comes from the env var below.
+      - orgId: 1
+        name: ha-kiosk
+        receivers:
+          - uid: ha-kiosk
+            type: webhook
+            settings:
+              url: "http://192.168.1.254:8123/api/webhook/${KIOSK_ALERT_WEBHOOK_ID}"
+              httpMethod: POST
 
-  # Every Homelab alert goes to the IT agent AND still to email: the first route has
-  # continue: true, so evaluation carries on to the email route. Anything outside the
-  # Homelab folder falls through to the root receiver (email) as before.
+  # Every Homelab alert goes to the IT agent, the HA kiosk AND still to email: the first two
+  # routes have continue: true, so evaluation carries on to the email route. Anything outside
+  # the Homelab folder falls through to the root receiver (email) as before.
   policies.yaml:
     apiVersion: 1
     policies:
@@ -167,6 +183,9 @@ alerting:
         repeat_interval: 12h
         routes:
           - receiver: it-agent
+            object_matchers: [["grafana_folder", "=", "Homelab"]]
+            continue: true
+          - receiver: ha-kiosk
             object_matchers: [["grafana_folder", "=", "Homelab"]]
             continue: true
           - receiver: homelab-email
