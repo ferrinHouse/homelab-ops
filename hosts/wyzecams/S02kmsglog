@@ -1,0 +1,41 @@
+#!/bin/sh
+# Forward kernel messages into syslog on the Wyze cams (Thingino), so they reach remote logging.
+#
+# Why this exists: these cams' busybox has no klogd, so kernel messages (the RTW: wifi-driver
+# lines, OOM kills, oopses) only sit in the dmesg ring buffer and are lost on a power-cycle. This
+# reads /proc/kmsg and hands each line to logger, so syslogd keeps it and sends it to yoga-node.
+#
+# Install (on each cam, from this workstation):
+#   ssh wyze1 'cat > /etc/init.d/S02kmsglog && chmod 755 /etc/init.d/S02kmsglog && /etc/init.d/S02kmsglog start' < hosts/wyzecams/S02kmsglog
+
+PIDFILE="/run/kmsglog.pid"
+
+start() {
+	echo "Starting kmsglog"
+	if [ -f "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE")" 2>/dev/null; then
+		echo "already running"
+		return 0
+	fi
+	# Subshell so one PID owns the whole pipeline; logger exits when cat does.
+	( cat /proc/kmsg | logger -t kernel -p kern.notice ) &
+	echo $! > "$PIDFILE"
+}
+
+stop() {
+	echo "Stopping kmsglog"
+	[ -f "$PIDFILE" ] && kill "$(cat "$PIDFILE")" 2>/dev/null
+	# The subshell's children do not die with it, so stop them by name too.
+	for p in $(pidof cat); do
+		grep -q "/proc/kmsg" "/proc/$p/cmdline" 2>/dev/null && kill "$p"
+	done
+	rm -f "$PIDFILE"
+}
+
+case "$1" in
+	start) start ;;
+	stop) stop ;;
+	restart) stop; sleep 1; start ;;
+	*) echo "Usage: $0 {start|stop|restart}"; exit 1 ;;
+esac
+
+exit 0

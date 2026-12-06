@@ -1,0 +1,14 @@
+# Rotation for the Wyze cam logs written by rsyslog-wyze.conf (installed as /etc/logrotate.d/wyze).
+/var/log/wyze/*.log {
+    weekly
+    rotate 8
+    maxsize 20M
+    compress
+    delaycompress
+    missingok
+    notifempty
+    sharedscripts
+    postrotate
+        /usr/lib/rsyslog/rsyslog-rotate
+    endscript
+}

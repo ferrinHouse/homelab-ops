@@ -39,7 +39,13 @@ assuming it will (or won't) trigger CI.
 `hosts/yoga-node/90-flannel-heal`, a NetworkManager dispatcher script, `hosts/yoga-node/kiosk-restart.*`, a nightly
 restart of the HA touchscreen kiosk, `hosts/yoga-node/k3s-memory-reserve.yaml`, a k3s drop-in reserving memory for
 Frigate and the kiosk, `hosts/yoga-node/frigate/` (Frigate's compose file, config and setup script),
+<<<<<<< HEAD
 `hosts/homeassistant/` (HA packages and the kiosk dashboard; see its README), and `hosts/pinas/` + `hosts/kubeprime/`, the NAS
+=======
+`hosts/yoga-node/rsyslog-wyze.conf` + `logrotate-wyze`, the receiver for the Wyze cams' remote logs,
+`hosts/wyzecams/` (the Thingino cams' remote-logging setup, kernel-log forwarder and known issues; see its README),
+and `hosts/pinas/` + `hosts/kubeprime/`, the NAS
+>>>>>>> origin/main
 self-heal watchdog, pod-bounce timer and fan installer; see `hosts/pinas/README.md`). `ci.yaml` neither watches nor
 applies this directory, and its runner is on `kubeprime`, so merging a change here installs nothing. The repo
 copy is the source of truth and a record; a human has to install it on the node (each file's header and the
