@@ -386,3 +386,31 @@ alerting:
               - refId: C
                 datasourceUid: __expr__
                 model: { refId: C, type: threshold, expression: B, conditions: [ { evaluator: { type: gt, params: [99] } } ] }
+
+          # The router's MediaTek wifi driver wedges every few weeks (2026-11-18, 2026-12-10): it logs
+          # "HWCtrlQ size (2176) overflow" many times a minute, new clients can't join wifi and the web
+          # UI crawls. Only a reboot clears it (docs/monitoring-strategy.md section 5). The router's
+          # syslog reaches Loki through Alloy (loki.source.syslog "gateway" in config.alloy).
+          # "or vector(0)" keeps a healthy router at 0 instead of no data.
+          - uid: gateway-wifi-driver-hang
+            title: Router wifi driver hung
+            condition: C
+            for: 0s
+            noDataState: OK
+            execErrState: Alerting
+            labels:
+              severity: critical
+            annotations:
+              summary: 'Router wifi driver is hung (HWCtrlQ overflow)'
+              description: 'The GL-MT6000 is logging HWCtrlQ overflow. Devices already on wifi keep working, but new ones cannot join and the router web UI is very slow. Only a reboot clears it: ssh gateway reboot (the whole house drops for about 2 minutes).'
+            data:
+              - refId: A
+                relativeTimeRange: { from: 300, to: 0 }
+                datasourceUid: P8E80F9AEF21F6940
+                model: { refId: A, expr: 'sum(count_over_time({job="gateway"} |= "HWCtrlQ size" [5m])) or vector(0)', queryType: instant, intervalMs: 1000, maxDataPoints: 43200 }
+              - refId: B
+                datasourceUid: __expr__
+                model: { refId: B, type: reduce, expression: A, reducer: last, settings: { mode: dropNN } }
+              - refId: C
+                datasourceUid: __expr__
+                model: { refId: C, type: threshold, expression: B, conditions: [ { evaluator: { type: gt, params: [0] } } ] }

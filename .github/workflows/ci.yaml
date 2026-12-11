@@ -98,6 +98,7 @@ jobs:
         run: |
           helm upgrade --install alloy grafana/alloy \
             --namespace monitoring --create-namespace \
+            -f k8s/monitoring/values-alloy.yaml \
             --set-file alloy.configMap.content=k8s/monitoring/config.alloy
 
       - name: Create/Update Application Secrets

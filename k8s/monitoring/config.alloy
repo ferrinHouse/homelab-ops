@@ -143,6 +143,48 @@ loki.process "pods" {
   // format are untouched. Nothing to configure, nothing silently dropped.
 }
 
+// --- Router (GL-MT6000) syslog -------------------------------------------
+// The router keeps only 64 KB of log in RAM, so every reboot (including the
+// 03:00 scheduled one and the reboot that clears the wifi driver hang) wipes
+// it. Its own logd forwards every line here over UDP:
+//   uci set system.@system[0].log_ip=192.168.1.247   (kubeprime)
+//   uci set system.@system[0].log_port=5514
+//   uci set system.@system[0].log_proto=udp
+// Port 5514/udp is a hostPort on every node (k8s/monitoring/values-alloy.yaml),
+// so the router can be pointed at any node. Only the node it targets gets
+// lines, so there are no duplicates. OpenWrt sends BSD (RFC 3164) syslog.
+//
+// Labels: job="gateway", level (syslog severity) and app (the syslog tag:
+// kernel, dnsmasq, hostapd, ...). app is a small fixed set on the router, and
+// without it the tag is lost, because the parser strips it from the line.
+loki.source.syslog "gateway" {
+  listener {
+    address       = "0.0.0.0:5514"
+    protocol      = "udp"
+    syslog_format = "rfc3164"
+    labels        = { job = "gateway" }
+  }
+  relabel_rules = loki.relabel.gateway.rules
+  forward_to    = [loki.write.local.receiver]
+}
+
+loki.relabel "gateway" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__syslog_message_severity"]
+    target_label  = "level"
+  }
+  rule {
+    source_labels = ["__syslog_message_app_name"]
+    target_label  = "app"
+  }
+  rule {
+    source_labels = ["__syslog_message_hostname"]
+    target_label  = "host"
+  }
+}
+
 // Forward pipeline output to the local Loki gateway
 loki.write "local" {
   endpoint {
