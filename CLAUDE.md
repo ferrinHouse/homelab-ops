@@ -77,7 +77,11 @@ The pipeline is split into three tiers by `stage.match` selectors, matched in or
 3. **Tier 3** — everything else (postgres, mealie, npm, plex, couchdb, cloudflare-ddns, travel-site,
    kube-system addons) passes through untouched — there's deliberately no `stage.match` block for it.
 
-Only `level` is promoted to a Loki label; message/logger/caller/query-text fields are intentionally kept
+Separately from the pod pipeline, `loki.source.syslog "gateway"` takes the router's syslog (UDP hostPort 5514,
+`values-alloy.yaml`) as `job="gateway"`, with `level`, `app` (syslog tag) and `host` labels; the router side is
+set by hand (see `docs/monitoring-strategy.md` section 5).
+
+In the pod pipeline, only `level` is promoted to a Loki label; message/logger/caller/query-text fields are intentionally kept
 out of labels to avoid blowing up stream cardinality.
 
 ## Grafana dashboards (`k8s/monitoring/dashboards/*.json`)

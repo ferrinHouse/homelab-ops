@@ -1,0 +1,13 @@
+# Helm values for the Alloy DaemonSet (grafana/alloy). The pipeline itself is
+# k8s/monitoring/config.alloy, passed in by ci.yaml with --set-file.
+
+alloy:
+  # Syslog from the router (loki.source.syslog "gateway" in config.alloy).
+  # hostPort exposes it on every node's own IP, so the router sends straight to
+  # a node and that node's Alloy pod takes it. No Service change is needed.
+  extraPorts:
+    - name: syslog-gw
+      port: 5514
+      targetPort: 5514
+      hostPort: 5514
+      protocol: UDP
