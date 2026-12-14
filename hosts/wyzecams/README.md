@@ -51,6 +51,11 @@ stopping. Look at the last lines before the gap.
 
 - **Saving streamer settings in the web UI can leave `prudynt` stopped** (RTSP refused, preview broken).
   Fix: `ssh wyzeN /etc/init.d/S31prudynt start`.
+- **`WyzeCamN.local` can stop resolving after a reboot.** Thingino's mDNS responder (`mdnsd`,
+  `/etc/init.d/S50mdnsd`) can start before wlan0 has its DHCP address. It keeps running and joins the
+  multicast group, but it never answers for the cam's name. Seen on Wyze 2 on 2026-12-14, about 2 s after
+  the wifi link came up. Fix: `ssh wyzeN /etc/init.d/S50mdnsd restart`. Check from Windows with
+  `Resolve-DnsName WyzeCamN.local`.
 - **2026-12-06: whole-camera freezes.** Wyze 1 and 2 stopped at about 12:17 in the same minute and left the
   wifi. Wyze 3 stopped at about 14:19 but stayed associated without answering. A power-cycle cleared it.
   The cause is unknown, which is why remote logging was added.
